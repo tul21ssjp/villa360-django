@@ -115,7 +115,7 @@
 <body>
 
 <header>
-  <a href="{% url 'inicio' %}" class="logo">
+  <a href="{% url 'web:inicio' %}" class="logo">
     <img src="{% static 'web/img/Logotipo mazahua.jpeg' %}" alt="Logo Villa 360">
     <div>
       <h2>Villa 360</h2>
@@ -124,16 +124,16 @@
   </a>
 
   <nav>
-    <a href="{% url 'inicio' %}" {% if seccion_activa == 'inicio' %}class="activo"{% endif %} data-i18n="nav_inicio">Inicio</a>
-    <a href="{% url 'tradiciones' %}" {% if seccion_activa == 'tradiciones' %}class="activo"{% endif %} data-i18n="nav_tradiciones">Tradiciones</a>
-    <a href="{% url 'textiles' %}" {% if seccion_activa == 'textiles' %}class="activo"{% endif %} data-i18n="nav_textiles">Textiles</a>
-    <a href="{% url 'gastronomia' %}" {% if seccion_activa == 'gastronomia' %}class="activo"{% endif %} data-i18n="nav_gastronomia">Gastronomía</a>
-    <a href="{% url 'artesanias' %}" {% if seccion_activa == 'artesanias' %}class="activo"{% endif %} data-i18n="nav_artesanias">Artesanías</a>
-    <a href="{% url 'turismo' %}" {% if seccion_activa == 'turismo' %}class="activo"{% endif %} data-i18n="nav_turismo">Turismo</a>
-    <a href="{% url 'artesanos' %}" {% if seccion_activa == 'artesanos' %}class="activo"{% endif %} data-i18n="nav_artesanos">Artesanos</a>
-    <a href="{% url 'ubicacion' %}" {% if seccion_activa == 'ubicacion' %}class="activo"{% endif %} data-i18n="nav_ubicacion">Ubicación</a>
-    <a href="{% url 'contacto' %}" {% if seccion_activa == 'contacto' %}class="activo"{% endif %} data-i18n="nav_contacto">Contacto</a>
-    <a href="{% url 'admin_panel' %}" {% if seccion_activa == 'admin_panel' %}class="activo"{% endif %}>Admin</a>
+    <a href="{% url 'web:inicio' %}" {% if seccion_activa == 'inicio' %}class="activo"{% endif %} data-i18n="nav_inicio">Inicio</a>
+    <a href="{% url 'web:tradiciones' %}" {% if seccion_activa == 'tradiciones' %}class="activo"{% endif %} data-i18n="nav_tradiciones">Tradiciones</a>
+    <a href="{% url 'web:textiles' %}" {% if seccion_activa == 'textiles' %}class="activo"{% endif %} data-i18n="nav_textiles">Textiles</a>
+    <a href="{% url 'web:gastronomia' %}" {% if seccion_activa == 'gastronomia' %}class="activo"{% endif %} data-i18n="nav_gastronomia">Gastronomía</a>
+    <a href="{% url 'web:artesanias' %}" {% if seccion_activa == 'artesanias' %}class="activo"{% endif %} data-i18n="nav_artesanias">Artesanías</a>
+    <a href="{% url 'web:turismo' %}" {% if seccion_activa == 'turismo' %}class="activo"{% endif %} data-i18n="nav_turismo">Turismo</a>
+    <a href="{% url 'web:artesanos' %}" {% if seccion_activa == 'artesanos' %}class="activo"{% endif %} data-i18n="nav_artesanos">Artesanos</a>
+    <a href="{% url 'web:ubicacion' %}" {% if seccion_activa == 'ubicacion' %}class="activo"{% endif %} data-i18n="nav_ubicacion">Ubicación</a>
+    <a href="{% url 'web:contacto' %}" {% if seccion_activa == 'contacto' %}class="activo"{% endif %} data-i18n="nav_contacto">Contacto</a>
+    <a href="{% url 'web:admin_panel' %}" {% if seccion_activa == 'admin_panel' %}class="activo"{% endif %}>Admin</a>
   </nav>
 
   <div class="barra-utilidades">
