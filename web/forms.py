@@ -1,78 +1,79 @@
 from django import forms
-from .models import Lugar, MensajeContacto
+from .models import LugarTuristico, Artesano, MensajeContacto, ContenidoApartado
 
 
-class ContactoForm(forms.ModelForm):
+class LugarTuristicoForm(forms.ModelForm):
     class Meta:
-        model = MensajeContacto
-        fields = ["nombre", "correo", "asunto", "mensaje"]
+        model = LugarTuristico
+        fields = [
+            "nombre",
+            "categoria",
+            "ubicacion",
+            "descripcion",
+            "imagen_estatica",
+            "imagen_subida",
+            "destacado",
+            "enlace_maps",
+        ]
         widgets = {
-            "nombre": forms.TextInput(
-                attrs={
-                    "class": "form-control",
-                    "placeholder": "Ej. Ana María López",
-                    "required": True,
-                }
-            ),
-            "correo": forms.EmailInput(
-                attrs={
-                    "class": "form-control",
-                    "placeholder": "correo@ejemplo.com",
-                    "required": True,
-                }
-            ),
-            "asunto": forms.TextInput(
-                attrs={
-                    "class": "form-control",
-                    "placeholder": "Información turística, artesanías, visita...",
-                    "required": True,
-                }
-            ),
-            "mensaje": forms.Textarea(
-                attrs={
-                    "class": "form-control",
-                    "rows": 4,
-                    "placeholder": "Escribe tu mensaje o consulta sobre Villa 360...",
-                    "required": True,
-                }
-            ),
+            "descripcion": forms.Textarea(attrs={"rows": 4}),
         }
-        labels = {
-            "nombre": "Nombre completo *",
-            "correo": "Correo electrónico *",
-            "asunto": "Asunto *",
-            "mensaje": "Mensaje *",
+
+
+class ArtesanoForm(forms.ModelForm):
+    class Meta:
+        model = Artesano
+        fields = ["nombre", "telefono", "comunidad", "producto", "correo", "comentario"]
+        widgets = {
+            "comentario": forms.Textarea(attrs={"rows": 3}),
         }
 
     def clean_nombre(self):
-        nombre = (self.cleaned_data.get("nombre") or "").strip()
-        if len(nombre) < 2:
-            raise forms.ValidationError("Por favor ingresa un nombre válido de al menos 2 caracteres.")
+        nombre = self.cleaned_data.get("nombre", "").strip()
+        if len(nombre.split()) < 2:
+            raise forms.ValidationError("Escribe tu nombre completo y al menos un apellido.")
         return nombre
 
-    def clean_asunto(self):
-        asunto = (self.cleaned_data.get("asunto") or "").strip()
-        if len(asunto) < 3:
-            raise forms.ValidationError("El asunto debe tener al menos 3 caracteres.")
-        return asunto
-
-    def clean_mensaje(self):
-        mensaje = (self.cleaned_data.get("mensaje") or "").strip()
-        if len(mensaje) < 10:
-            raise forms.ValidationError("El mensaje debe tener al menos 10 caracteres.")
-        return mensaje
+    def clean_telefono(self):
+        tel = self.cleaned_data.get("telefono", "").strip()
+        if not tel.isdigit() or len(tel) != 10:
+            raise forms.ValidationError("El teléfono debe tener exactamente 10 dígitos.")
+        return tel
 
 
-class LugarForm(forms.ModelForm):
+class MensajeContactoForm(forms.ModelForm):
     class Meta:
-        model = Lugar
-        fields = ["nombre", "categoria", "ubicacion", "descripcion", "imagen", "imagen_estatica", "destacado"]
+        model = MensajeContacto
+        fields = ["nombre", "telefono", "correo", "mensaje"]
         widgets = {
-            "nombre": forms.TextInput(attrs={"class": "form-control", "placeholder": "Nombre del lugar"}),
-            "categoria": forms.Select(attrs={"class": "form-select"}),
-            "ubicacion": forms.TextInput(attrs={"class": "form-control", "placeholder": "Barrio, centro o comunidad"}),
-            "descripcion": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
-            "imagen": forms.ClearableFileInput(attrs={"class": "form-control"}),
-            "imagen_estatica": forms.TextInput(attrs={"class": "form-control"}),
-            "destacado": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "mensaje": forms.Textarea(attrs={"rows": 4}),
+        }
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get("nombre", "").strip()
+        if len(nombre.split()) < 2:
+            raise forms.ValidationError("Escribe tu nombre completo y al menos un apellido.")
+        return nombre
+
+    def clean_telefono(self):
+        tel = self.cleaned_data.get("telefono", "").strip()
+        if not tel.isdigit() or len(tel) != 10:
+            raise forms.ValidationError("El teléfono debe tener exactamente 10 dígitos.")
+        return tel
+
+
+class ContenidoApartadoForm(forms.ModelForm):
+    class Meta:
+        model = ContenidoApartado
+        fields = [
+            "apartado",
+            "subcategoria",
+            "titulo",
+            "descripcion",
+            "imagen_estatica",
+            "imagen_subida",
+            "enlace_maps",
+        ]
+        widgets = {
+            "descripcion": forms.Textarea(attrs={"rows": 4}),
         }
