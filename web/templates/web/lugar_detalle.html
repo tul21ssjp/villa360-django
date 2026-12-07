@@ -1,0 +1,36 @@
+{% extends "web/base.html" %}
+{% load static %}
+
+{% block titulo %}{{ lugar.nombre }} | Villa 360{% endblock %}
+
+{% block contenido %}
+<div class="mb-3">
+    <a href="{% url 'web:lugares' %}" class="btn btn-sm btn-outline-secondary">← Volver a lugares</a>
+</div>
+
+<div class="card shadow-sm overflow-hidden">
+    <div class="row g-0">
+        <div class="col-md-5">
+            {% if lugar.imagen %}
+                <img src="{{ lugar.imagen.url }}" class="img-fluid h-100 w-100 object-fit-cover" alt="{{ lugar.nombre }}">
+            {% else %}
+                <img src="{% static lugar.imagen_estatica %}" class="img-fluid h-100 w-100 object-fit-cover" alt="{{ lugar.nombre }}">
+            {% endif %}
+        </div>
+        <div class="col-md-7">
+            <div class="card-body p-4">
+                <span class="badge bg-info text-dark mb-2">{{ lugar.get_categoria_display }}</span>
+                <h1 class="h3 fw-bold">{{ lugar.nombre }}</h1>
+                <p class="text-muted"><strong>Ubicación:</strong> {{ lugar.ubicacion }}</p>
+                <p class="mt-3">{{ lugar.descripcion }}</p>
+                {% if es_modelo %}
+                    <div class="d-flex gap-2 mt-4">
+                        <a href="{% url 'web:lugar_editar' lugar.slug %}" class="btn btn-warning">Editar lugar</a>
+                        <a href="{% url 'web:lugar_eliminar' lugar.slug %}" class="btn btn-outline-danger">Eliminar lugar</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
