@@ -1,0 +1,55 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Artesanos | Villa 360{% endblock %}
+
+{% block content %}
+<section class="grid">
+  {% for item in extras %}
+    <div class="card">
+      {% if item.imagen_subida %}
+        <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+      {% elif item.imagen_estatica %}
+        <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+      {% endif %}
+      <h3>{{ item.titulo }}</h3>
+      {% if item.subcategoria %}<p><b>{{ item.subcategoria }}</b></p>{% endif %}
+      <p>{{ item.descripcion }}</p>
+      <div class="acciones-ficha">
+        <a href="{{ item.maps_url }}" target="_blank" rel="noopener" class="btn-maps label-maps">📍 Ver en Google Maps</a>
+        <button type="button" class="btn-ruta"
+          data-ruta-id="extra-{{ item.id }}"
+          data-ruta-titulo="{{ item.titulo }}"
+          data-ruta-seccion="{{ item.get_apartado_display }}"
+          data-ruta-maps="{{ item.maps_url }}">➕ Agregar a mi ruta</button>
+      </div>
+    </div>
+  {% endfor %}
+</section>
+
+<form method="post" class="formulario">
+  {% csrf_token %}
+  <h2>Registro de Artesanos</h2>
+  {{ form.as_p }}
+  <div class="botones">
+    <button type="submit" class="boton">Enviar y guardar</button>
+    <button type="reset" class="boton" style="background:#64748b;">Limpiar</button>
+  </div>
+</form>
+
+<h2 style="text-align:center; color:#1F2A4D; margin-top:32px;">Artesanos registrados</h2>
+<section class="grid">
+  {% for a in artesanos %}
+    <div class="card">
+      <h3>👤 {{ a.nombre }}</h3>
+      <p>📞 {{ a.telefono }}</p>
+      <p>📍 {{ a.comunidad }}</p>
+      <p>🧺 {{ a.producto }}</p>
+      <p>✉️ {{ a.correo }}</p>
+      <p style="margin-top:8px;">📝 {{ a.comentario }}</p>
+    </div>
+  {% empty %}
+    <p style="text-align:center; grid-column:1/-1;">Aún no hay artesanos registrados.</p>
+  {% endfor %}
+</section>
+{% endblock %}

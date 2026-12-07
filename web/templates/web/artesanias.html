@@ -1,0 +1,157 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Artesanías | Villa 360¨{% endblock %}
+
+{% block content %}
+<section class="hero" style="background-image: linear-gradient(90deg, rgba(20,32,63,.80), rgba(20,32,63,.35)), url('{% static 'web/img/Fondo artesanias.jpeg' %}');">
+  <div>
+    <h1>Artesanías Mazahuas</h1>
+    <p>Descubre el arte tradicional del pueblo mazahua a través de sus productos artesanales.</p>
+  </div>
+</section>
+
+<div class="menu-tabs">
+  <button type="button" onclick="mostrarArtesania('ceramica')">🏺 Cerámica</button>
+  <button type="button" onclick="mostrarArtesania('figuras')">🎎 Figuras</button>
+  <button type="button" onclick="mostrarArtesania('accesorios')">📿 Accesorios</button>
+  <button type="button" onclick="mostrarArtesania('cesteria')">🧺 Cestería</button>
+</div>
+
+<div id="ceramica" class="bloque-seccion">
+  <h2>🏺 Cerámica Mazahua</h2>
+  <p style="text-align:center;">Piezas tradicionales de barro elaboradas con conocimiento heredado entre generaciones.</p>
+  <div class="grid">
+    {% for item in ceramica %}
+      <div class="card">
+        {% if item.imagen_subida %}
+          <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+        {% elif item.imagen_estatica %}
+          <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+        {% endif %}
+        <h3>{{ item.titulo }}</h3>
+        <p>{{ item.descripcion }}</p>
+        <div class="acciones-ficha">
+          <a href="{{ item.maps_url }}" target="_blank" rel="noopener" class="btn-maps label-maps">📍 Ver en Google Maps</a>
+          <button type="button" class="btn-ruta"
+            data-ruta-id="art-cer-{{ item.id }}"
+            data-ruta-titulo="{{ item.titulo }}"
+            data-ruta-seccion="Artesanías · Cerámica"
+            data-ruta-maps="{{ item.maps_url }}">➕ Agregar a mi ruta</button>
+        </div>
+      </div>
+    {% empty %}
+      <p style="text-align:center;">Sin fichas de cerámica registradas aún.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div id="figuras" class="bloque-seccion oculto">
+  <h2>🎎 Figuras Tradicionales</h2>
+  <p style="text-align:center;">Representaciones artesanales de la vida cotidiana y festiva de la región.</p>
+  <div class="grid">
+    {% for item in figuras %}
+      <div class="card">
+        {% if item.imagen_subida %}
+          <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+        {% elif item.imagen_estatica %}
+          <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+        {% endif %}
+        <h3>{{ item.titulo }}</h3>
+        <p>{{ item.descripcion }}</p>
+        <div class="acciones-ficha">
+          <a href="{{ item.maps_url }}" target="_blank" rel="noopener" class="btn-maps label-maps">📍 Ver en Google Maps</a>
+          <button type="button" class="btn-ruta"
+            data-ruta-id="art-fig-{{ item.id }}"
+            data-ruta-titulo="{{ item.titulo }}"
+            data-ruta-seccion="Artesanías · Figuras"
+            data-ruta-maps="{{ item.maps_url }}">➕ Agregar a mi ruta</button>
+        </div>
+      </div>
+    {% empty %}
+      <p style="text-align:center;">Sin fichas de figuras registradas aún.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div id="accesorios" class="bloque-seccion oculto">
+  <h2>📿 Accesorios y Cintas</h2>
+  <p style="text-align:center;">Detalles y adornos que acompañan la vestimenta y celebraciones mazahuas.</p>
+  <div class="grid">
+    {% for item in accesorios %}
+      <div class="card">
+        {% if item.imagen_subida %}
+          <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+        {% elif item.imagen_estatica %}
+          <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+        {% endif %}
+        <h3>{{ item.titulo }}</h3>
+        <p>{{ item.descripcion }}</p>
+        <div class="acciones-ficha">
+          <a href="{{ item.maps_url }}" target="_blank" rel="noopener" class="btn-maps label-maps">📍 Ver en Google Maps</a>
+          <button type="button" class="btn-ruta"
+            data-ruta-id="art-acc-{{ item.id }}"
+            data-ruta-titulo="{{ item.titulo }}"
+            data-ruta-seccion="Artesanías · Accesorios"
+            data-ruta-maps="{{ item.maps_url }}">➕ Agregar a mi ruta</button>
+        </div>
+      </div>
+    {% empty %}
+      <p style="text-align:center;">Sin fichas de accesorios registradas aún.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div id="cesteria" class="bloque-seccion oculto">
+  <h2>🧺 Cestería Mazahua</h2>
+  <p style="text-align:center;">Recipientes y tejidos elaborados con fibras naturales y ocoxal.</p>
+  <div class="grid">
+    {% for item in cesteria %}
+      <div class="card">
+        {% if item.imagen_subida %}
+          <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+        {% elif item.imagen_estatica %}
+          <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+        {% endif %}
+        <h3>{{ item.titulo }}</h3>
+        <p>{{ item.descripcion }}</p>
+        <div class="acciones-ficha">
+          <a href="{{ item.maps_url }}" target="_blank" rel="noopener" class="btn-maps label-maps">📍 Ver en Google Maps</a>
+          <button type="button" class="btn-ruta"
+            data-ruta-id="art-ces-{{ item.id }}"
+            data-ruta-titulo="{{ item.titulo }}"
+            data-ruta-seccion="Artesanías · Cestería"
+            data-ruta-maps="{{ item.maps_url }}">➕ Agregar a mi ruta</button>
+        </div>
+      </div>
+    {% empty %}
+      <p style="text-align:center;">Sin fichas de cestería registradas aún.</p>
+    {% endfor %}
+  </div>
+</div>
+
+{% if otras %}
+<section class="grid">
+  {% for item in otras %}
+    <div class="card">
+      {% if item.imagen_subida %}
+        <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+      {% elif item.imagen_estatica %}
+        <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+      {% endif %}
+      <h3>{{ item.titulo }}</h3>
+      {% if item.subcategoria %}<p><b>{{ item.subcategoria }}</b></p>{% endif %}
+      <p>{{ item.descripcion }}</p>
+      <div class="acciones-ficha">
+        <a href="{{ item.maps_url }}" target="_blank" rel="noopener" class="btn-maps label-maps">📍 Ver en Google Maps</a>
+        <button type="button" class="btn-ruta"
+          data-ruta-id="art-otr-{{ item.id }}"
+          data-ruta-titulo="{{ item.titulo }}"
+          data-ruta-seccion="Artesanías"
+          data-ruta-maps="{{ item.maps_url }}">➕ Agregar a mi ruta</button>
+      </div>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

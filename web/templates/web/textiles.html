@@ -1,0 +1,66 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Textiles | Villa 360
+<section class="grid">
+  {% for item in extras %}
+    <div class="card">
+      {% if item.imagen_subida %}
+        <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+      {% elif item.imagen_estatica %}
+        <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+      {% endif %}
+      <h3>{{ item.titulo }}</h3>
+      {% if item.subcategoria %}<p><b>{{ item.subcategoria }}</b></p>{% endif %}
+      <p>{{ item.descripcion }}</p>
+      <div class="acciones-ficha">
+      <a href="{{ item.maps_url }}" target="_blank" rel="noopener" class="btn-maps label-maps">📍 Ver en Google Maps</a>
+      <button type="button" class="btn-ruta"
+        data-ruta-id="extra-{{ item.id }}"
+        data-ruta-titulo="{{ item.titulo }}"
+        data-ruta-seccion="{{ item.get_apartado_display }}"
+        data-ruta-maps="{{ item.maps_url }}">➕ Agregar a mi ruta</button>
+    </div>
+    </div>
+  {% endfor %}
+</section>
+
+{% endblock %}
+
+{% block content %}
+<section class="hero" style="background-image: linear-gradient(90deg, rgba(20,32,63,.80), rgba(20,32,63,.35)), url('{% static 'web/img/Fondo textiles.jpeg' %}');">
+  <div>
+    <h1>Textiles Mazahuas</h1>
+    <p>Rebozos, huipiles, servilletas y bordados tradicionales.</p>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="card">
+    <img src="{% static 'web/img/rebozos.jpg' %}" alt="Rebozo mazahua">
+    <h3>Rebozo Mazahua</h3>
+    <p>El rebozo es una prenda tradicional elaborada con técnicas artesanales y representa parte de la identidad cultural mazahua.</p>
+  </div>
+  <div class="card">
+    <img src="{% static 'web/img/falda.jpg' %}" alt="Falda mazahua">
+    <h3>Falda Mazahua</h3>
+    <p>Las faldas son una prenda tradicional elaborada con técnicas artesanales de la cultura mazahua.</p>
+  </div>
+</section>
+
+<section class="grid">
+  {% for item in extras %}
+    <div class="card">
+      {% if item.imagen_subida %}
+        <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+      {% elif item.imagen_estatica %}
+        <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+      {% endif %}
+      <h3>{{ item.titulo }}</h3>
+      {% if item.subcategoria %}<p><b>{{ item.subcategoria }}</b></p>{% endif %}
+      <p>{{ item.descripcion }}</p>
+    </div>
+  {% endfor %}
+</section>
+
+{% endblock %}

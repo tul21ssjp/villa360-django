@@ -1,0 +1,72 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Tradiciones | Villa 360
+<section class="grid">
+  {% for item in extras %}
+    <div class="card">
+      {% if item.imagen_subida %}
+        <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+      {% elif item.imagen_estatica %}
+        <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+      {% endif %}
+      <h3>{{ item.titulo }}</h3>
+      {% if item.subcategoria %}<p><b>{{ item.subcategoria }}</b></p>{% endif %}
+      <p>{{ item.descripcion }}</p>
+      <div class="acciones-ficha">
+      <a href="{{ item.maps_url }}" target="_blank" rel="noopener" class="btn-maps label-maps">📍 Ver en Google Maps</a>
+      <button type="button" class="btn-ruta"
+        data-ruta-id="extra-{{ item.id }}"
+        data-ruta-titulo="{{ item.titulo }}"
+        data-ruta-seccion="{{ item.get_apartado_display }}"
+        data-ruta-maps="{{ item.maps_url }}">➕ Agregar a mi ruta</button>
+    </div>
+    </div>
+  {% endfor %}
+</section>
+
+{% endblock %}
+
+{% block content %}
+<section class="hero" style="background-image: linear-gradient(90deg, rgba(20,32,63,.80), rgba(20,32,63,.35)), url('{% static 'web/img/Fondo tradiciones.jpeg' %}');">
+  <div>
+    <h1>Costumbres y Tradiciones</h1>
+    <p>La identidad mazahua vive en sus fiestas, lengua y comunidad.</p>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="card">
+    <h3>🌽 Bendición de Semillas</h3>
+    <p>Tradición agrícola donde las familias llevan semillas para pedir buenas cosechas. Se celebra el 2 de febrero.</p>
+  </div>
+  <div class="card">
+    <h3>💀 Día de Muertos</h3>
+    <p>Las familias elaboran altares, colocan flores de cempasúchil y recuerdan a sus seres queridos los días 1 y 2 de noviembre.</p>
+  </div>
+  <div class="card">
+    <h3>🍖 Feria de la Barbacoa</h3>
+    <p>Celebración gastronómica donde se comparte la tradicional barbacoa y se realizan actividades culturales y artesanales.</p>
+  </div>
+  <div class="card">
+    <h3>🌾 San Isidro Labrador</h3>
+    <p>Fiesta dedicada al patrono de los agricultores, con procesiones, música y oraciones por el campo.</p>
+  </div>
+</section>
+
+<section class="grid">
+  {% for item in extras %}
+    <div class="card">
+      {% if item.imagen_subida %}
+        <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+      {% elif item.imagen_estatica %}
+        <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+      {% endif %}
+      <h3>{{ item.titulo }}</h3>
+      {% if item.subcategoria %}<p><b>{{ item.subcategoria }}</b></p>{% endif %}
+      <p>{{ item.descripcion }}</p>
+    </div>
+  {% endfor %}
+</section>
+
+{% endblock %}

@@ -1,21 +1,15 @@
-{% extends "web/base.html" %}
+{% extends 'web/base.html' %}
 
-{% block titulo %}Eliminar {{ lugar.nombre }} | Villa 360{% endblock %}
+{% block title %}Eliminar Lugar | Villa 360{% endblock %}
 
-{% block contenido %}
-<div class="row justify-content-center">
-    <div class="col-lg-6">
-        <div class="card border-danger shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 fw-bold text-danger mb-2">Confirmar eliminación</h1>
-                <p>¿Seguro que deseas eliminar el lugar <strong>{{ lugar.nombre }}</strong>?</p>
-                <form method="post">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
-                    <a href="{% url 'web:lugares' %}" class="btn btn-outline-secondary">Cancelar</a>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+{% block content %}
+<form method="post" class="formulario" style="text-align:center;">
+  {% csrf_token %}
+  <h2>¿Eliminar "{{ lugar.nombre }}"?</h2>
+  <p>Esta acción eliminará el registro de la base de datos.</p>
+  <div class="botones">
+    <button type="submit" class="boton eliminar">Sí, eliminar</button>
+    <a href="{% url 'admin_panel' %}" class="boton">Cancelar</a>
+  </div>
+</form>
 {% endblock %}

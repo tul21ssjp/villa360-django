@@ -1,0 +1,108 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Admin | Villa 360{% endblock %}
+
+{% block content %}
+<section class="hero" style="background-image: linear-gradient(90deg, rgba(20,32,63,.85), rgba(20,32,63,.45)), url('{% static 'web/img/Fondo2.jpeg' %}');">
+  <div>
+    <h1>Apartado de Administración</h1>
+    <p>Controla Tradiciones, Textiles, Gastronomía, Artesanías, Turismo y Artesanos desde un solo lugar.</p>
+    <div class="botones" style="justify-content:flex-start;">
+      <a href="{% url 'contenido_crear' %}" class="boton">+ Agregar a Apartado</a>
+      <a href="{% url 'lugar_crear' %}" class="boton">+ Agregar Lugar Turístico</a>
+      <a href="/admin/" class="boton" style="background:#1F2A4D;">Django Admin</a>
+    </div>
+  </div>
+</section>
+
+<div class="bloque-seccion">
+  <h2>Gestión de Apartados</h2>
+  <form method="get" class="barra-filtro" style="margin-top:10px;">
+    <select name="apartado" onchange="this.form.submit()">
+      <option value="">Todos los apartados</option>
+      {% for clave, etiqueta in apartados %}
+        <option value="{{ clave }}" {% if apartado_filtro == clave %}selected{% endif %}>{{ etiqueta }}</option>
+      {% endfor %}
+    </select>
+    {% if apartado_filtro %}
+      <a href="{% url 'admin_panel' %}" class="boton" style="margin-top:0; background:#64748b;">Ver todos</a>
+    {% endif %}
+  </form>
+
+  <section class="grid">
+    {% for item in contenidos %}
+      <div class="card">
+        {% if item.imagen_subida %}
+          <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+        {% elif item.imagen_estatica %}
+          <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+        {% endif %}
+        <p><b>Apartado:</b> {{ item.get_apartado_display }}</p>
+        {% if item.subcategoria %}<p><b>Detalle:</b> {{ item.subcategoria }}</p>{% endif %}
+        <h3>{{ item.titulo }}</h3>
+        <p>{{ item.descripcion }}</p>
+        <div class="botones">
+          <a href="{% url 'contenido_editar' item.pk %}" class="boton">Editar</a>
+          <form method="post" action="{% url 'contenido_eliminar' item.pk %}" onsubmit="return confirm('¿Eliminar este registro?');">
+            {% csrf_token %}
+            <button type="submit" class="boton eliminar">Eliminar</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <p style="text-align:center; grid-column:1/-1;">Aún no hay registros personalizados en los apartados. Usa "+ Agregar a Apartado".</p>
+    {% endfor %}
+  </section>
+</div>
+
+<div class="bloque-seccion">
+  <h2>Lugares Turísticos</h2>
+  <section class="grid">
+    {% for lugar in lugares %}
+      <div class="card">
+        {% if lugar.imagen_subida %}
+          <img src="{{ lugar.imagen_subida.url }}" alt="{{ lugar.nombre }}">
+        {% elif lugar.imagen_estatica %}
+          <img src="{% static 'web/img/'|add:lugar.imagen_estatica %}" alt="{{ lugar.nombre }}">
+        {% endif %}
+        <h3>{{ lugar.nombre }}</h3>
+        <p><b>Ubicación:</b> {{ lugar.ubicacion }}</p>
+        <form method="post" style="margin-top:10px;">
+          {% csrf_token %}
+          <input type="hidden" name="lugar_id" value="{{ lugar.pk }}">
+          <select name="categoria" style="padding:8px; border-radius:8px; border:1px solid #B7C9E6; width:100%;">
+            {% for clave, etiqueta in categorias %}
+              <option value="{{ clave }}" {% if lugar.categoria == clave %}selected{% endif %}>{{ etiqueta }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="boton" style="width:100%;">Guardar categoría</button>
+        </form>
+        <div class="botones">
+          <a href="{% url 'lugar_editar' lugar.pk %}" class="boton">Editar</a>
+          <a href="{% url 'lugar_eliminar' lugar.pk %}" class="boton eliminar">Eliminar</a>
+        </div>
+      </div>
+    {% endfor %}
+  </section>
+</div>
+
+<div class="bloque-seccion">
+  <h2>Artesanos Registrados</h2>
+  <section class="grid">
+    {% for a in artesanos %}
+      <div class="card">
+        <h3>👤 {{ a.nombre }}</h3>
+        <p>📍 {{ a.comunidad }} · 🧺 {{ a.producto }}</p>
+        <p>📞 {{ a.telefono }}</p>
+        <form method="post" action="{% url 'artesano_eliminar' a.pk %}" onsubmit="return confirm('¿Eliminar artesano?');">
+          {% csrf_token %}
+          <button type="submit" class="boton eliminar">Eliminar</button>
+        </form>
+      </div>
+    {% empty %}
+      <p style="text-align:center; grid-column:1/-1;">No hay artesanos registrados.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

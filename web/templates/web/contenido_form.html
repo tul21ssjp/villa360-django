@@ -1,0 +1,15 @@
+{% extends 'web/base.html' %}
+
+{% block title %}{{ titulo }} | Villa 360{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="formulario">
+  {% csrf_token %}
+  <h2>{{ titulo }}</h2>
+  {{ form.as_p }}
+  <div class="botones">
+    <button type="submit" class="boton">Guardar</button>
+    <a href="{% url 'admin_panel' %}" class="boton" style="background:#64748b;">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

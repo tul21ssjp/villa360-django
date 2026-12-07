@@ -1,0 +1,142 @@
+{% extends 'web/base.html' %}
+{% load static %}
+
+{% block title %}Gastronomía | Villa 360
+<section class="grid">
+  {% for item in extras %}
+    <div class="card">
+      {% if item.imagen_subida %}
+        <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+      {% elif item.imagen_estatica %}
+        <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+      {% endif %}
+      <h3>{{ item.titulo }}</h3>
+      {% if item.subcategoria %}<p><b>{{ item.subcategoria }}</b></p>{% endif %}
+      <p>{{ item.descripcion }}</p>
+      <div class="acciones-ficha">
+      <a href="{{ item.maps_url }}" target="_blank" rel="noopener" class="btn-maps label-maps">📍 Ver en Google Maps</a>
+      <button type="button" class="btn-ruta"
+        data-ruta-id="extra-{{ item.id }}"
+        data-ruta-titulo="{{ item.titulo }}"
+        data-ruta-seccion="{{ item.get_apartado_display }}"
+        data-ruta-maps="{{ item.maps_url }}">➕ Agregar a mi ruta</button>
+    </div>
+    </div>
+  {% endfor %}
+</section>
+
+{% endblock %}
+
+{% block content %}
+<section class="hero" style="background-image: linear-gradient(90deg, rgba(20,32,63,.80), rgba(20,32,63,.35)), url('{% static 'web/img/Fondo gastronomia.jpeg' %}');">
+  <div>
+    <h1>Gastronomía Mazahua</h1>
+    <p>Sabores tradicionales de Villa de Allende.</p>
+  </div>
+</section>
+
+<div class="menu-tabs">
+  <button type="button" onclick="mostrarGastro('bebidas')">🥤 Bebidas</button>
+  <button type="button" onclick="mostrarGastro('postres')">🍰 Postres</button>
+  <button type="button" onclick="mostrarGastro('platillos')">🍲 Platillos</button>
+</div>
+
+<div id="bebidas" class="bloque-seccion">
+  <h2>Bebidas tradicionales</h2>
+  <div class="grid">
+    <div class="card">
+      <img src="{% static 'web/img/atole.jpg' %}" alt="Atole">
+      <h3>Atole</h3>
+      <p>Bebida caliente preparada con maíz y piloncillo.</p>
+    </div>
+    <div class="card">
+      <img src="{% static 'web/img/atole de maiz.jpg' %}" alt="Atole de maíz">
+      <h3>Atole de maíz</h3>
+      <p>Bebida tradicional hecha con maíz, que se sirve en jarro de barro.</p>
+    </div>
+    <div class="card">
+      <img src="{% static 'web/img/aguamiel.jpg' %}" alt="Aguamiel">
+      <h3>Aguamiel</h3>
+      <p>Bebida obtenida del maguey y consumida en la región.</p>
+    </div>
+    <div class="card">
+      <img src="{% static 'web/img/pulque.jpg' %}" alt="Pulque">
+      <h3>Pulque</h3>
+      <p>Bebida fermentada que se obtiene del aguamiel del maguey.</p>
+    </div>
+    <div class="card">
+      <img src="{% static 'web/img/sende.jpg' %}" alt="Sende">
+      <h3>Sende</h3>
+      <p>Bebida tradicional preparada a base de maíz.</p>
+    </div>
+  </div>
+</div>
+
+<div id="postres" class="bloque-seccion oculto">
+  <h2>Postres</h2>
+  <div class="grid">
+    <div class="card">
+      <img src="{% static 'web/img/dulce de calabaza.jpg' %}" alt="Dulce de calabaza">
+      <h3>Dulce de calabaza</h3>
+      <p>La calabaza es uno de los productos de la milpa y se usa para preparar dulces tradicionales.</p>
+    </div>
+    <div class="card">
+      <img src="{% static 'web/img/dulce de calabaza (2).jpg' %}" alt="Calabaza con canela">
+      <h3>Calabaza en vaso</h3>
+      <p>Preparada con piloncillo y canela.</p>
+    </div>
+    <div class="card">
+      <img src="{% static 'web/img/dulce de .jpg' %}" alt="Dulces típicos">
+      <h3>Dulces típicos</h3>
+      <p>Dulces preparados con ingredientes de temporada y piloncillo.</p>
+    </div>
+  </div>
+</div>
+
+<div id="platillos" class="bloque-seccion oculto">
+  <h2>Platillos fuertes</h2>
+  <div class="grid">
+    <div class="card">
+      <img src="{% static 'web/img/tamales.jpg' %}" alt="Tamales">
+      <h3>Tamales</h3>
+      <p>Preparados con masa de maíz y diferentes rellenos.</p>
+    </div>
+    <div class="card">
+      <img src="{% static 'web/img/mole rojo.jpg' %}" alt="Mole rojo">
+      <h3>Mole rojo</h3>
+      <p>Platillo tradicional de las fiestas y celebraciones.</p>
+    </div>
+    <div class="card">
+      <img src="{% static 'web/img/quelites.jpg' %}" alt="Quelites">
+      <h3>Quelites</h3>
+      <p>Hierbas comestibles de la milpa, parte importante de la dieta mazahua.</p>
+    </div>
+    <div class="card">
+      <img src="{% static 'web/img/tortitas.jpg' %}" alt="Tortitas">
+      <h3>Tortitas</h3>
+      <p>Tortitas tradicionales servidas con salsa de molcajete.</p>
+    </div>
+    <div class="card">
+      <img src="{% static 'web/img/comida.jpg' %}" alt="Comida tradicional">
+      <h3>Mesa tradicional</h3>
+      <p>Guisos y alimentos que se preparan en cazuelas de barro.</p>
+    </div>
+  </div>
+</div>
+
+<section class="grid">
+  {% for item in extras %}
+    <div class="card">
+      {% if item.imagen_subida %}
+        <img src="{{ item.imagen_subida.url }}" alt="{{ item.titulo }}">
+      {% elif item.imagen_estatica %}
+        <img src="{% static 'web/img/'|add:item.imagen_estatica %}" alt="{{ item.titulo }}">
+      {% endif %}
+      <h3>{{ item.titulo }}</h3>
+      {% if item.subcategoria %}<p><b>{{ item.subcategoria }}</b></p>{% endif %}
+      <p>{{ item.descripcion }}</p>
+    </div>
+  {% endfor %}
+</section>
+
+{% endblock %}
