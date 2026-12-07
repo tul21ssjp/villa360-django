@@ -1,19 +1,22 @@
 from django.contrib import admin
-from .models import Lugar, MensajeContacto
+from .models import LugarTuristico, Artesano, MensajeContacto
 
 
-@admin.register(Lugar)
-class LugarAdmin(admin.ModelAdmin):
-    list_display = ("id", "nombre", "categoria", "ubicacion", "destacado", "fecha_registro")
+@admin.register(LugarTuristico)
+class LugarTuristicoAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "categoria", "ubicacion", "destacado")
     list_filter = ("categoria", "destacado")
-    search_fields = ("nombre", "descripcion", "ubicacion")
-    prepopulated_fields = {"slug": ("nombre",)}
-    list_editable = ("destacado",)
+    search_fields = ("nombre", "ubicacion", "descripcion")
+
+
+@admin.register(Artesano)
+class ArtesanoAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "producto", "comunidad", "telefono", "correo")
+    list_filter = ("producto", "comunidad")
+    search_fields = ("nombre", "comunidad")
 
 
 @admin.register(MensajeContacto)
 class MensajeContactoAdmin(admin.ModelAdmin):
-    list_display = ("id", "nombre", "correo", "asunto", "atendido", "fecha_envio")
-    list_filter = ("atendido", "fecha_envio")
-    search_fields = ("nombre", "correo", "asunto", "mensaje")
-    list_editable = ("atendido",)
+    list_display = ("nombre", "telefono", "correo", "fecha_envio")
+    search_fields = ("nombre", "correo", "mensaje")
