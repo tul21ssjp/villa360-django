@@ -1,203 +1,294 @@
-from django.shortcuts import render, get_object_or_404, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Q
-from .models import Lugar, MensajeContacto
-from .forms import ContactoForm, LugarForm
-
-
-def obtener_lugares_contexto():
-    """Obtiene los lugares desde la base de datos o devuelve la lista inicial de 5 lugares comunitarios."""
-    lugares_db = list(Lugar.objects.all())
-    if lugares_db:
-        return lugares_db
-
-    # Lista base de 5 lugares de la comunidad (Reto Villa 360)
-    return [
-        {
-            "id": 1,
-            "slug": "plaza-principal",
-            "nombre": "Plaza principal",
-            "categoria": "plazas",
-            "get_categoria_display": "Plazas",
-            "ubicacion": "Centro de la comunidad",
-            "descripcion": "Espacio central de nuestra comunidad, punto de encuentro cultural, festivo y familiar.",
-            "imagen_estatica": "web/img/plaza-principal.jpg",
-        },
-        {
-            "id": 2,
-            "slug": "mercado-municipal",
-            "nombre": "Mercado municipal",
-            "categoria": "mercados",
-            "get_categoria_display": "Mercados",
-            "ubicacion": "Zona centro",
-            "descripcion": "Lugar de comercio y convivencia para las familias, con gastronomía local y productos tradicionales.",
-            "imagen_estatica": "web/img/mercado-municipal.jpg",
-        },
-        {
-            "id": 3,
-            "slug": "unidad-deportiva",
-            "nombre": "Unidad deportiva",
-            "categoria": "unidades_deportivas",
-            "get_categoria_display": "Unidades deportivas",
-            "ubicacion": "Barrio deportivo",
-            "descripcion": "Espacio destinado a actividades deportivas, recreación física y torneos comunitarios.",
-            "imagen_estatica": "web/img/unidad-deportiva.jpg",
-        },
-        {
-            "id": 4,
-            "slug": "parque-y-espacios-naturales",
-            "nombre": "Parque y mirador natural",
-            "categoria": "parques",
-            "get_categoria_display": "Parques",
-            "ubicacion": "Zona boscosa",
-            "descripcion": "Espacio recreativo y natural rodeado de áreas verdes, senderos y vistas panorámicas.",
-            "imagen_estatica": "web/img/parque-natural.jpg",
-        },
-        {
-            "id": 5,
-            "slug": "biblioteca-y-sitio-historico",
-            "nombre": "Biblioteca y sitio histórico",
-            "categoria": "bibliotecas",
-            "get_categoria_display": "Bibliotecas",
-            "ubicacion": "Corazón histórico",
-            "descripcion": "Espacio cultural, educativo y de memoria histórica abierto a estudiantes, vecinos y visitantes.",
-            "imagen_estatica": "web/img/biblioteca-historica.jpg",
-        },
-    ]
+from .models import LugarTuristico, Artesano, MensajeContacto, ContenidoApartado
+from .forms import LugarTuristicoForm, ArtesanoForm, MensajeContactoForm, ContenidoApartadoForm
 
 
 def inicio(request):
-    """Vista principal de Villa 360 con contenido dinámico, variables y condicionales."""
-    lugares = obtener_lugares_contexto()
-
-    context = {
-        "titulo": "Bienvenidos a Villa 360 - Villa Victoria",
-        "mensaje": "Conoce nuestra comunidad",
-        "mostrar_mensaje": True,
-        "lugares": lugares,
-        "total_lugares": len(lugares),
-    }
-    return render(request, "web/inicio.html", context)
+    lugares_destacados = LugarTuristico.objects.filter(destacado=True)[:4]
+    return render(
+        request,
+        "web/inicio.html",
+        {
+            "lugares_destacados": lugares_destacados,
+            "seccion_activa": "inicio",
+        },
+    )
 
 
-def lugares_lista(request):
-    """Catálogo completo de lugares con buscador y filtro por categoría."""
-    query = (request.GET.get("q") or "").strip()
-    categoria = (request.GET.get("categoria") or "").strip()
-
-    lugares_qs = Lugar.objects.all()
-
-    if lugares_qs.exists():
-        resultados = lugares_qs
-        if query:
-            resultados = resultados.filter(
-                Q(nombre__icontains=query)
-                | Q(descripcion__icontains=query)
-                | Q(ubicacion__icontains=query)
-                | Q(categoria__icontains=query)
-            )
-        if categoria:
-            resultados = resultados.filter(categoria=categoria)
-        lugares_filtrados = list(resultados)
-    else:
-        base_lugares = obtener_lugares_contexto()
-        lugares_filtrados = []
-        for item in base_lugares:
-            texto = f"{item['nombre']} {item['descripcion']} {item['ubicacion']} {item['get_categoria_display']}".lower()
-            coincide_q = (not query) or (query.lower() in texto)
-            coincide_cat = (not categoria) or (item["categoria"] == categoria)
-            if coincide_q and coincide_cat:
-                lugares_filtrados.append(item)
-
-    context = {
-        "titulo": "Explorar lugares | Villa 360",
-        "lugares": lugares_filtrados,
-        "query": query,
-        "categoria_seleccionada": categoria,
-        "categorias": Lugar.CATEGORIAS,
-        "total_resultados": len(lugares_filtrados),
-    }
-    return render(request, "web/lugares.html", context)
+def tradiciones(request):
+    extras = ContenidoApartado.objects.filter(apartado="tradiciones")
+    return render(
+        request,
+        "web/tradiciones.html",
+        {"seccion_activa": "tradiciones", "extras": extras},
+    )
 
 
-def lugar_detalle(request, slug):
-    """Detalle individual de un lugar."""
-    lugar_obj = Lugar.objects.filter(slug=slug).first()
-    if lugar_obj:
-        return render(request, "web/lugar_detalle.html", {"lugar": lugar_obj, "es_modelo": True})
-
-    for item in obtener_lugares_contexto():
-        if item["slug"] == slug:
-            return render(request, "web/lugar_detalle.html", {"lugar": item, "es_modelo": False})
-
-    messages.warning(request, "El lugar solicitado no fue encontrado; te mostramos el catálogo disponible.")
-    return redirect("web:lugares")
+def textiles(request):
+    extras = ContenidoApartado.objects.filter(apartado="textiles")
+    return render(
+        request,
+        "web/textiles.html",
+        {"seccion_activa": "textiles", "extras": extras},
+    )
 
 
+@login_required
+def gastronomia(request):
+    extras = ContenidoApartado.objects.filter(apartado="gastronomia")
+    return render(
+        request,
+        "web/gastronomia.html",
+        {"seccion_activa": "gastronomia", "extras": extras},
+    )
+
+
+@login_required
+def artesanias(request):
+    ceramica = ContenidoApartado.objects.filter(apartado="artesanias", subcategoria__iexact="ceramica")
+    figuras = ContenidoApartado.objects.filter(apartado="artesanias", subcategoria__iexact="figuras")
+    accesorios = ContenidoApartado.objects.filter(apartado="artesanias", subcategoria__iexact="accesorios")
+    cesteria = ContenidoApartado.objects.filter(apartado="artesanias", subcategoria__iexact="cesteria")
+    otras = ContenidoApartado.objects.filter(apartado="artesanias").exclude(
+        subcategoria__in=["ceramica", "figuras", "accesorios", "cesteria", "Cerámica", "Figuras", "Accesorios", "Cestería"]
+    )
+    return render(
+        request,
+        "web/artesanias.html",
+        {
+            "seccion_activa": "artesanias",
+            "ceramica": ceramica,
+            "figuras": figuras,
+            "accesorios": accesorios,
+            "cesteria": cesteria,
+            "otras": otras,
+        },
+    )
+
+
+def ubicacion(request):
+    lugares = LugarTuristico.objects.all()
+    fichas = ContenidoApartado.objects.all()
+    return render(
+        request,
+        "web/ubicacion.html",
+        {
+            "seccion_activa": "ubicacion",
+            "lugares": lugares,
+            "fichas": fichas,
+        },
+    )
+   
+def turismo(request):
+    query = request.GET.get("q", "").strip()
+    categoria = request.GET.get("categoria", "").strip()
+
+    lugares = LugarTuristico.objects.all()
+    if query:
+        lugares = lugares.filter(
+            Q(nombre__icontains=query)
+            | Q(descripcion__icontains=query)
+            | Q(ubicacion__icontains=query)
+        )
+    if categoria:
+        lugares = lugares.filter(categoria=categoria)
+
+    return render(
+        request,
+        "web/turismo.html",
+        {
+            "lugares": lugares,
+            "query": query,
+            "categoria_actual": categoria,
+            "categorias": LugarTuristico.CATEGORIAS,
+            "seccion_activa": "turismo",
+        },
+    )
+
+
+@login_required
+@permission_required("web.add_lugarturistico", raise_exception=True)
 def lugar_crear(request):
-    """Operación CRUD: Crear un nuevo lugar."""
     if request.method == "POST":
-        form = LugarForm(request.POST, request.FILES)
-        if form.is_valid():
-            lugar = form.save()
-            messages.success(request, f"Lugar '{lugar.nombre}' registrado correctamente en Villa 360.")
-            return redirect("web:lugares")
-        messages.error(request, "Revisa los campos del formulario para registrar el lugar.")
-    else:
-        form = LugarForm()
-
-    return render(request, "web/lugar_form.html", {"form": form, "accion": "Registrar nuevo lugar"})
-
-
-def lugar_editar(request, slug):
-    """Operación CRUD: Editar un lugar existente."""
-    lugar = get_object_or_404(Lugar, slug=slug)
-    if request.method == "POST":
-        form = LugarForm(request.POST, request.FILES, instance=lugar)
+        form = LugarTuristicoForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
-            messages.success(request, f"Lugar '{lugar.nombre}' actualizado correctamente.")
-            return redirect("web:lugares")
-        messages.error(request, "Corrige los errores antes de guardar los cambios.")
+            messages.success(request, "Lugar turístico agregado correctamente.")
+            return redirect("admin_panel")
     else:
-        form = LugarForm(instance=lugar)
+        form = LugarTuristicoForm()
+    return render(
+        request,
+        "web/lugar_form.html",
+        {"form": form, "titulo": "Agregar Lugar Turístico", "seccion_activa": "admin_panel"},
+    )
 
-    return render(request, "web/lugar_form.html", {"form": form, "accion": f"Editar: {lugar.nombre}", "lugar": lugar})
 
-
-def lugar_eliminar(request, slug):
-    """Operación CRUD: Eliminar un lugar."""
-    lugar = get_object_or_404(Lugar, slug=slug)
+@login_required
+@permission_required("web.change_lugarturistico", raise_exception=True)
+def lugar_editar(request, pk):
+    lugar = get_object_or_404(LugarTuristico, pk=pk)
     if request.method == "POST":
-        nombre_eliminado = lugar.nombre
-        lugar.delete()
-        messages.success(request, f"El lugar '{nombre_eliminado}' fue eliminado.")
-        return redirect("web:lugares")
+        form = LugarTuristicoForm(request.POST, request.FILES, instance=lugar)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Lugar turístico actualizado correctamente.")
+            return redirect("admin_panel")
+    else:
+        form = LugarTuristicoForm(instance=lugar)
+    return render(
+        request,
+        "web/lugar_form.html",
+        {"form": form, "titulo": f"Editar: {lugar.nombre}", "seccion_activa": "admin_panel"},
+    )
 
-    return render(request, "web/lugar_confirmar_eliminar.html", {"lugar": lugar})
+
+@login_required
+@permission_required("web.delete_lugarturistico", raise_exception=True)
+def lugar_eliminar(request, pk):
+    lugar = get_object_or_404(LugarTuristico, pk=pk)
+    if request.method == "POST":
+        lugar.delete()
+        messages.success(request, "Lugar turístico eliminado.")
+        return redirect("admin_panel")
+    return render(
+        request,
+        "web/lugar_confirmar_eliminar.html",
+        {"lugar": lugar, "seccion_activa": "admin_panel"},
+    )
+
+
+@login_required
+def admin_panel(request):
+    if request.method == "POST":
+        lugar_id = request.POST.get("lugar_id")
+        nueva_categoria = request.POST.get("categoria")
+        if lugar_id and nueva_categoria:
+            lugar = get_object_or_404(LugarTuristico, pk=lugar_id)
+            lugar.categoria = nueva_categoria
+            lugar.save()
+            messages.success(request, f"Categoría actualizada para {lugar.nombre}.")
+            return redirect("admin_panel")
+
+    apartado_filtro = request.GET.get("apartado", "").strip()
+    lugares = LugarTuristico.objects.all()
+    contenidos = ContenidoApartado.objects.all()
+    if apartado_filtro:
+        contenidos = contenidos.filter(apartado=apartado_filtro)
+    lista_artesanos = Artesano.objects.all()
+
+    return render(
+        request,
+        "web/admin_panel.html",
+        {
+            "seccion_activa": "admin_panel",
+            "lugares": lugares,
+            "categorias": LugarTuristico.CATEGORIAS,
+            "contenidos": contenidos,
+            "apartados": ContenidoApartado.APARTADOS,
+            "apartado_filtro": apartado_filtro,
+            "artesanos": lista_artesanos,
+        },
+    )
+
+
+@login_required
+def contenido_crear(request):
+    if request.method == "POST":
+        form = ContenidoApartadoForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Registro agregado correctamente al apartado.")
+            return redirect("admin_panel")
+    else:
+        form = ContenidoApartadoForm()
+    return render(
+        request,
+        "web/contenido_form.html",
+        {"form": form, "titulo": "Agregar Registro de Apartado", "seccion_activa": "admin_panel"},
+    )
+
+
+@login_required
+def contenido_editar(request, pk):
+    registro = get_object_or_404(ContenidoApartado, pk=pk)
+    if request.method == "POST":
+        form = ContenidoApartadoForm(request.POST, request.FILES, instance=registro)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Registro actualizado correctamente.")
+            return redirect("admin_panel")
+    else:
+        form = ContenidoApartadoForm(instance=registro)
+    return render(
+        request,
+        "web/contenido_form.html",
+        {"form": form, "titulo": f"Editar: {registro.titulo}", "seccion_activa": "admin_panel"},
+    )
+
+
+@login_required
+def contenido_eliminar(request, pk):
+    registro = get_object_or_404(ContenidoApartado, pk=pk)
+    if request.method == "POST":
+        registro.delete()
+        messages.success(request, "Registro eliminado del apartado.")
+    return redirect("admin_panel")
+
+
+def artesanos(request):
+    if request.method == "POST":
+        form = ArtesanoForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "¡Artesano registrado y guardado correctamente!")
+            return redirect("artesanos")
+    else:
+        form = ArtesanoForm()
+
+    lista_artesanos = Artesano.objects.all()
+    extras = ContenidoApartado.objects.filter(apartado="artesanos")
+    return render(
+        request,
+        "web/artesanos.html",
+        {
+            "form": form,
+            "artesanos": lista_artesanos,
+            "extras": extras,
+            "seccion_activa": "artesanos",
+        },
+    )
+
+
+@login_required
+def artesano_eliminar(request, pk):
+    artesano = get_object_or_404(Artesano, pk=pk)
+    if request.method == "POST":
+        artesano.delete()
+        messages.success(request, "Registro de artesano eliminado.")
+    return redirect("admin_panel")
 
 
 def contacto(request):
-    """Vista de contacto con validación de formulario y mensajes claros de éxito/error."""
     if request.method == "POST":
-        form = ContactoForm(request.POST)
+        form = MensajeContactoForm(request.POST)
         if form.is_valid():
-            registro = form.save()
-            messages.success(
-                request,
-                f"¡Gracias, {registro.nombre}! Tu mensaje sobre '{registro.asunto}' fue enviado y validado correctamente."
-            )
-            return redirect("web:contacto")
-        else:
-            messages.error(
-                request,
-                "Por favor revisa los campos del formulario: hay información faltante o con formato inválido."
-            )
+            form.save()
+            messages.success(request, "¡Mensaje enviado y guardado correctamente!")
+            return redirect("contacto")
     else:
-        form = ContactoForm()
+        form = MensajeContactoForm()
 
-    context = {
-        "titulo": "Contacto | Villa 360",
-        "form": form,
-    }
-    return render(request, "web/contacto.html", context)
+    mensajes_recientes = MensajeContacto.objects.all()[:6]
+    return render(
+        request,
+        "web/contacto.html",
+        {
+            "form": form,
+            "mensajes_recientes": mensajes_recientes,
+            "seccion_activa": "contacto",
+        },
+    )
